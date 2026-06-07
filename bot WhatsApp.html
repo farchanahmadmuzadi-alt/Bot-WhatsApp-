@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Bot - Downloader & IP Lookup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 48px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.6);
+            margin-top: 8px;
+        }
+
+        .status-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.online {
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-text {
+            color: white;
+            font-weight: 500;
+        }
+
+        .qr-placeholder {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            padding: 20px;
+        }
+
+        #qrCode {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        #qrCode img, #qrCode canvas {
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        .section {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .section-icon {
+            font-size: 28px;
+        }
+
+        .section-header h2 {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .clear-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #ef4444;
+            padding: 6px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .clear-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .feature-card:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            font-size: 32px;
+        }
+
+        .feature-info h3 {
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .feature-info p {
+            color: rgba(255,255,255,0.5);
+            font-size: 11px;
+            font-family: monospace;
+            margin-top: 4px;
+        }
+
+        .log-container {
+            background: rgba(0,0,0,0.4);
+            border-radius: 12px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .log-entry {
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            border-left: 3px solid;
+        }
+
+        .log-entry.info {
+            border-left-color: #3b82f6;
+            color: #93c5fd;
+        }
+
+        .log-entry.success {
+            border-left-color: #10b981;
+            color: #6ee7b7;
+        }
+
+        .log-entry.error {
+            border-left-color: #ef4444;
+            color: #fca5a5;
+        }
+
+        .log-entry.warning {
+            border-left-color: #f59e0b;
+            color: #fcd34d;
+        }
+
+        .guide-section {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .guide-section h3 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .command-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .command-item {
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            padding: 6px 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+        }
+
+        .command-item code {
+            background: rgba(102, 126, 234, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #a78bfa;
+            margin-right: 10px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .feature-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <span class="logo-icon">🤖</span>
+                <h1>WhatsApp Bot</h1>
+            </div>
+            <p class="subtitle">Downloader & IP Lookup Tools</p>
+        </div>
+
+        <div class="status-card">
+            <div class="status-indicator">
+                <span class="status-dot online"></span>
+                <span class="status-text">Bot Online</span>
+            </div>
+            <div class="qr-container">
+                <div class="qr-placeholder">
+                    <span>📱 Scan QR Code dengan WhatsApp</span>
+                    <div id="qrCode"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <span class="section-icon">📥</span>
+                <h2>Downloader</h2>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card" data-command=".yt "><div class="feature-icon">🎵</div><div class="feature-info"><h3>YouTube Audio</h3><p>.yt [url]</p></div></div>
+                <div class="feature-card" data-command=".ytmp4 "><div class="feature-icon">🎬</div><div class="feature-info"><h3>YouTube Video</h3><p>.ytmp4 [url]</p></div></div>
+                <div class="feature-card" data-command=".ig "><div class="feature-icon">📸</div><div class="feature-info"><h3>Instagram</h3><p>.ig [url]</p></div></div>
+                <div class="feature-card" data-command=".tt "><div class="feature-icon">📱</div><div class="feature-info"><h3>TikTok</h3><p>.tt [url]</p></div></div>
+                <div class="feature-card" data-command=".fb "><div class="feature-icon">📘</div><div class="feature-info"><h3>Facebook</h3><p>.fb [url]</p></div></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <span class="section-icon">🌐</span>
+                <h2>IP Lookup</h2>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card" data-command=".myip"><div class="feature-icon">🖥️</div><div class="feature-info"><h3>My IP</h3><p>.myip</p></div></div>
+                <div class="feature-card" data-command=".ip "><div class="feature-icon">🔍</div><div class="feature-info"><h3>Cek IP</h3><p>.ip [alamat IP]</p></div></div>
+                <div class="feature-card" data-command=".domain "><div class="feature-icon">🏠</div><div class="feature-info"><h3>Domain Lookup</h3><p>.domain [nama domain]</p></div></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <span class="section-icon">📋</span>
+                <h2>Console Log</h2>
+                <button id="clearLog" class="clear-btn">Clear</button>
+            </div>
+            <div class="log-container" id="logContainer">
+                <div class="log-entry info">🤖 Bot siap menerima perintah...</div>
+                <div class="log-entry info">💡 Ini adalah mode simulasi (tidak terhubung ke WhatsApp asli)</div>
+            </div>
+        </div>
+
+        <div class="guide-section">
+            <h3>📖 Panduan Perintah (Mode Demo)</h3>
+            <div class="command-list">
+                <div class="command-item"><code>.myip</code> - Cek IP sendiri</div>
+                <div class="command-item"><code>.ip 8.8.8.8</code> - Info lengkap IP</div>
+                <div class="command-item"><code>.domain google.com</code> - Info domain</div>
+                <div class="command-item"><code>.yt https://youtu.be/xxx</code> - Download audio YouTube</div>
+                <div class="command-item"><code>.ig https://instagram.com/p/xxx</code> - Download Instagram</div>
+                <div class="command-item"><code>.tt https://tiktok.com/@xxx/video/xxx</code> - Download TikTok</div>
+            </div>
+            <div style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                <p style="color: #fbbf24; font-size: 12px;">⚠️ Mode Demo: Klik perintah di atas untuk menyalin, lalu klik tombol "Test Command" di bawah</p>
+            </div>
+        </div>
+
+        <!-- Testing Panel -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-icon">🧪</span>
+                <h2>Test Command (Demo)</h2>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="text" id="testCommand" placeholder="Ketik perintah... contoh: .myip" style="flex: 1; padding: 12px; border-radius: 10px; border: none; background: rgba(255,255,255,0.1); color: white;">
+                <button id="runCommand" style="padding: 12px 24px; background: linear-gradient(135deg, #667eea, #764ba2); border: none; border-radius: 10px; color: white; cursor: pointer; font-weight: 600;">▶️ Run</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        class WhatsAppBot {
+            constructor() {
+                this.isConnected = false;
+                this.logs = [];
+                this.init();
+            }
+
+            init() {
+                this.addLog('info', '🤖 WhatsApp Bot initialized (Mode Demo)');
+                this.addLog('info', '💡 Klik tombol Run untuk test perintah');
+                this.generateQRCode();
+                this.setupEventListeners();
+            }
+
+            generateQRCode() {
+                const qrContainer = document.getElementById('qrCode');
+                if (qrContainer && typeof QRCode !== 'undefined') {
+                    new QRCode(qrContainer, {
+                        text: 'whatsapp-bot-demo-session',
+                        width: 200,
+                        height: 200,
+                        colorDark: '#ffffff',
+                        colorLight: '#1a1a2e'
+                    });
+                    this.addLog('info', '📱 QR Code siap (mode demo)');
+                } else {
+                    qrContainer.innerHTML = '<div style="background: white; padding: 20px; border-radius: 10px;">📱 QR Code (Demo Mode)</div>';
+                }
+            }
+
+            setupEventListeners() {
+                document.querySelectorAll('.feature-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const command = card.dataset.command;
+                        if (command) {
+                            document.getElementById('testCommand').value = command;
+                            this.addLog('success', `📋 Perintah "${command}" siap dijalankan`);
+                        }
+                    });
+                });
+
+                document.getElementById('clearLog')?.addEventListener('click', () => this.clearLog());
+                document.getElementById('runCommand')?.addEventListener('click', () => {
+                    const cmd = document.getElementById('testCommand').value;
+                    if (cmd) this.processCommand(cmd);
+                });
+            }
+
+            addLog(type, message) {
+                const timestamp = new Date().toLocaleTimeString('id-ID');
+                const logContainer = document.getElementById('logContainer');
+                if (logContainer) {
+                    const entryDiv = document.createElement('div');
+                    entryDiv.className = `log-entry ${type}`;
+                    entryDiv.innerHTML = `<span style="opacity:0.5">[${timestamp}]</span> ${message}`;
+                    logContainer.appendChild(entryDiv);
+                    entryDiv.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                }
+            }
+
+            clearLog() {
+                const logContainer = document.getElementById('logContainer');
+                if (logContainer) {
+                    logContainer.innerHTML = '';
+                    this.addLog('info', 'Log dibersihkan');
+                }
+            }
+
+            async processCommand(command) {
+                const trimmed = command.trim();
+                this.addLog('info', `📨 Menjalankan: ${trimmed}`);
+
+                if (trimmed === '.myip') {
+                    await this.getMyIP();
+                }
+                else if (trimmed.startsWith('.ip ')) {
+                    await this.lookupIP(trimmed.substring(4));
+                }
+                else if (trimmed.startsWith('.domain ')) {
+                    await this.domainLookup(trimmed.substring(8));
+                }
+                else if (trimmed.startsWith('.yt ')) {
+                    this.addLog('success', `✅ YouTube Audio: ${trimmed.substring(4)}`);
+                }
+                else if (trimmed.startsWith('.ytmp4 ')) {
+                    this.addLog('success', `✅ YouTube Video: ${trimmed.substring(7)}`);
+                }
+                else if (trimmed.startsWith('.ig ')) {
+                    this.addLog('success', `✅ Instagram: ${trimmed.substring(4)}`);
+                }
+                else if (trimmed.startsWith('.tt ')) {
+                    this.addLog('success', `✅ TikTok: ${trimmed.substring(4)}`);
+                }
+                else if (trimmed.startsWith('.fb ')) {
+                    this.addLog('success', `✅ Facebook: ${trimmed.substring(4)}`);
+                }
+                else {
+                    this.addLog('warning', `⚠️ Perintah tidak dikenal: ${trimmed}`);
+                }
+            }
+
+            async getMyIP() {
+                this.addLog('info', '🔍 Mendapatkan IP publik...');
+                try {
+                    const res = await fetch('https://api.ipify.org?format=json');
+                    const data = await res.json();
+                    this.addLog('success', `📡 IP Publik Anda: ${data.ip}`);
+                    await this.lookupIP(data.ip);
+                } catch (e) {
+                    this.addLog('error', `Gagal: ${e.message}`);
+                }
+            }
+
+            async lookupIP(ip) {
+                this.addLog('info', `🔍 Lookup IP: ${ip}`);
+                try {
+                    const res = await fetch(`https://ipapi.co/${ip}/json/`);
+                    const data = await res.json();
+                    if (data.error) {
+                        this.addLog('error', `IP tidak valid: ${data.reason || 'Unknown'}`);
+                    } else {
+                        this.addLog('success', `📍 ${data.city}, ${data.region}, ${data.country_name} | ISP: ${data.org} | ZIP: ${data.postal}`);
+                    }
+                } catch (e) {
+                    this.addLog('error', `Lookup gagal: ${e.message}`);
+                }
+            }
+
+            async domainLookup(domain) {
+                this.addLog('info', `🔍 Domain lookup: ${domain}`);
+                try {
+                    const res = await fetch(`https://ipapi.co/${domain}/json/`);
+                    const data = await res.json();
+                    if (data.error) {
+                        this.addLog('error', `Domain tidak valid`);
+                    } else {
+                        this.addLog('success', `🌐 ${domain} → ${data.ip} (${data.city}, ${data.country_name})`);
+                    }
+                } catch (e) {
+                    this.addLog('error', `Lookup gagal: ${e.message}`);
+                }
+            }
+        }
+
+        const bot = new WhatsAppBot();
+    </script>
+</body>
+</html>
